@@ -1,0 +1,35 @@
+{
+  "name": "bankshift-ai",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src tests *.ts *.json docs/*.md README.md AGENTS.md"
+  },
+  "dependencies": {
+    "lucide-react": "^0.468.0",
+    "next": "^16.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "write-excel-file": "^4.1.16",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "overrides": {
+    "minimatch": "^11.0.8"
+  }
+}
