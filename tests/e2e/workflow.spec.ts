@@ -35,7 +35,7 @@ async function saveRepair(
 test("Execute scenario opens visible results; a repeat explains identical deterministic output", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/workbench");
   await navigate(page, "Fault injection");
   await page.getByRole("checkbox").nth(0).uncheck();
   await expect(page.getByRole("checkbox").nth(0)).not.toBeChecked();
@@ -83,7 +83,7 @@ test("real repairs preserve faults, compare executions, submit, and enforce inde
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  await page.goto("/");
+  await page.goto("/workbench");
   await expect(
     page.getByRole("heading", { name: "Command center", exact: true }),
   ).toBeVisible();
@@ -198,7 +198,7 @@ test("real repairs preserve faults, compare executions, submit, and enforce inde
 test("wrong corrective decision fails; changed settings cannot approve an outdated report", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/workbench");
   await expect(
     page.getByRole("heading", { name: "Command center", exact: true }),
   ).toBeVisible();
@@ -265,7 +265,7 @@ test("wrong corrective decision fails; changed settings cannot approve an outdat
 test("custom benchmark reflects controls and separates detection from financial correction", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/workbench");
   await expect(
     page.getByRole("heading", { name: "Command center", exact: true }),
   ).toBeVisible();
@@ -296,7 +296,7 @@ test("sessions stay isolated, origins are checked, and failed execution is visib
   browser,
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/workbench");
   await expect(
     page.getByRole("heading", { name: "Command center", exact: true }),
   ).toBeVisible();
@@ -327,10 +327,18 @@ test("sessions stay isolated, origins are checked, and failed execution is visib
   await page
     .getByRole("button", { name: "Start simulation", exact: true })
     .click();
-  await expect(page.getByRole("alert").filter({hasText:"Execution could not be confirmed"})).toContainText(
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "Execution could not be confirmed" }),
+  ).toContainText(
     "Execution could not be confirmed. Test service interruption",
   );
-  await expect(page.getByRole("alert").filter({hasText:"Execution could not be confirmed"})).toBeInViewport();
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "Execution could not be confirmed" }),
+  ).toBeInViewport();
   await other.close();
 });
 
@@ -338,7 +346,7 @@ test("all screens and explanatory selectors work on desktop and mobile", async (
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1100 });
-  await page.goto("/");
+  await page.goto("/workbench");
   await expect(
     page.getByRole("heading", { name: "Command center", exact: true }),
   ).toBeVisible();
@@ -400,17 +408,19 @@ test("all screens and explanatory selectors work on desktop and mobile", async (
 test("IFRS 18 Transition Lab transforms ING Bank N.V. 2025, enforces judgements, answers AI Q&A, approves, and exports", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/workbench");
   await navigate(page, "IFRS 18 Transition Lab");
   await expect(
-    page.getByText("Illustrative IFRS 18 Presentation — Not an Official ING Report").first(),
+    page
+      .getByText(
+        "Illustrative IFRS 18 Presentation — Not an Official ING Report",
+      )
+      .first(),
   ).toBeVisible();
   await page
     .getByRole("tab", { name: "3. Judgements, MPMs & AI Assistant" })
     .click();
-  await page
-    .getByRole("button", { name: "All EUR 129m in Investing" })
-    .click();
+  await page.getByRole("button", { name: "All EUR 129m in Investing" }).click();
   await page
     .getByRole("button", {
       name: "Move EUR -813m to Financing (enable subtotal)",
@@ -426,7 +436,9 @@ test("IFRS 18 Transition Lab transforms ING Bank N.V. 2025, enforces judgements,
   await expect(page.getByText("Reconciliation Passed")).toBeVisible();
   await page
     .getByLabel("IFRS 18 submission / Controller review note")
-    .fill("Resolved Note 24 Investment income and elected IFRS 18.65(a)(ii) Financing.");
+    .fill(
+      "Resolved Note 24 Investment income and elected IFRS 18.65(a)(ii) Financing.",
+    );
   await page
     .getByRole("button", { name: "Submit illustrative IFRS 18 treatment" })
     .click();
@@ -454,7 +466,7 @@ test("IFRS 18 Transition Lab transforms ING Bank N.V. 2025, enforces judgements,
 test("CFO and Auditor have authentic non-operational governance workflows", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/workbench");
   await switchRole(page, "Chief Financial Officer");
   await page
     .getByLabel("Summary / Finding title")

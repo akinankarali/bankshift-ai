@@ -1,3 +1,4 @@
+import { executeFinancialTools } from "./financial-tools";
 import { performance } from "node:perf_hooks";
 import { randomUUID, createHash } from "node:crypto";
 import {
@@ -13,10 +14,7 @@ import {
 import { transform } from "./transformation";
 import { repairsFor, repairOwners } from "./simulation";
 import { offlineProvider } from "./ai";
-import {
-  initialIfrs18State,
-  runIfrs18Transformation,
-} from "./ifrs18/engine";
+import { initialIfrs18State, runIfrs18Transformation } from "./ifrs18/engine";
 export function initialState(id: string, seed = 42): State {
   const ifrs18 = initialIfrs18State();
   ifrs18.latestRun = runIfrs18Transformation(
@@ -65,6 +63,7 @@ export function execute(
   state: State,
   maker: string,
   controls = state.controls,
+  options: { commentary?: boolean } = {},
 ): Run {
   const start = performance.now();
   const has = (f: Fault) => state.faults.includes(f);
@@ -75,16 +74,43 @@ export function execute(
   const expected = 130000000;
   const variance = actual - 120000000;
   const duplicates = snapshot.duplicateIds.length;
-  const originalDraft = offlineProvider.generate(
-    actual,
-    variance,
-    has("unsupported-claim"),
-  );
-  const draft = offlineProvider.generate(
-    actual,
-    variance,
-    has("unsupported-claim") && !repairs.groundCommentary,
-  );
+  const sourceRefs = snapshot.adjustment.sourceRef
+    ? ["GL-NOV-2026", "ADJ-001", "BUDGET-001"]
+    : ["GL-NOV-2026", "BUDGET-001"];
+  const calls =
+    options.commentary === false
+      ? []
+      : executeFinancialTools({
+          actualCents: actual,
+          budgetCents: 120000000,
+          sourceRefs,
+          role: "Financial Reporter",
+        });
+  const toolActual = calls.length
+    ? Number(calls[0].output.actualCents)
+    : actual;
+  const toolVariance = calls.length
+    ? Number(calls[1].output.varianceCents)
+    : variance;
+  const originalDraft =
+    options.commentary === false
+      ? {
+          text: "Commentary not requested for this deterministic workflow.",
+          evidence: sourceRefs,
+        }
+      : offlineProvider.generate(
+          toolActual,
+          toolVariance,
+          has("unsupported-claim"),
+        );
+  const draft =
+    options.commentary === false
+      ? originalDraft
+      : offlineProvider.generate(
+          toolActual,
+          toolVariance,
+          has("unsupported-claim") && !repairs.groundCommentary,
+        );
   const unresolved: Fault[] = [];
   if (normalized !== 5000000) unresolved.push("unit");
   if (duplicates) unresolved.push("duplicate");
@@ -112,6 +138,7 @@ export function execute(
     const skip =
       !c.enabled ||
       (c.strategy === "Materiality" &&
+        ["units", "duplicates"].includes(c.id) &&
         Math.abs(actual - expected) < c.thresholdCents);
     return {
       id: c.id,
@@ -136,7 +163,10 @@ export function execute(
     controls.filter((c) => c.enabled).reduce((s, c) => s + c.minutes, 0) +
     outcomes.filter((o) => o.status === "Failed").length * 8;
   // Publication guard is mandatory and separate from the experimental reviewer.
-  const commentary = offlineProvider.generate(actual, variance, false).text;
+  const commentary =
+    options.commentary === false
+      ? draft.text
+      : offlineProvider.generate(toolActual, toolVariance, false).text;
   return {
     id: randomUUID(),
     seed: state.seed,
@@ -199,13 +229,13 @@ export function execute(
     commentary,
     draft: draft.text,
     trace: {
-      provider: offlineProvider.id,
+      provider:
+        options.commentary === false
+          ? "none — deterministic reporting"
+          : offlineProvider.id,
+      calls,
       promptVersion: "commentary-v1",
-      tools: [
-        "get_financial_metric",
-        "get_budget_variance",
-        "get_source_records",
-      ],
+      tools: calls.map((call) => call.name),
       evidence: !snapshot.adjustment.sourceRef
         ? ["GL-NOV-2026", "BUDGET-001"]
         : draft.evidence,
@@ -358,6 +388,10 @@ export function validateControls(controls: Control[]) {
       c.stage !== base.stage
     )
       throw new Error("Control implementation cannot be changed");
+    if (c.strategy === "Materiality" && !["units", "duplicates"].includes(c.id))
+      throw new Error(
+        "Financial materiality cannot activate a non-financial risk check",
+      );
     if (
       base.mandatory &&
       (!c.enabled || c.strategy !== "Every run" || c.thresholdCents !== 0)

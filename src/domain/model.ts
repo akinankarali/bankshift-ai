@@ -1,3 +1,5 @@
+import type { Journey } from "./journey/types";
+import type { FinancialToolCall } from "./financial-tools";
 import type { Ifrs18State } from "./ifrs18/types";
 
 export const roles = [
@@ -67,6 +69,7 @@ export type Run = {
     provider: string;
     promptVersion: string;
     tools: string[];
+    calls?: FinancialToolCall[];
     evidence: string[];
     tokens: null;
     costEUR: number;
@@ -99,14 +102,13 @@ export type GovernanceNote = {
   actor: Role;
   scope: "Monthly Close" | "IFRS 18 Transition" | "AI & Control Governance";
   category:
-    | "Executive Directive"
-    | "Risk Challenge"
-    | "Independent Audit Observation";
+    "Executive Directive" | "Risk Challenge" | "Independent Audit Observation";
   summary: string;
   recommendation: string;
 };
 
 export type State = {
+  journey?: Journey;
   repairs?: Repairs;
   ifrs18?: Ifrs18State;
   governanceNotes?: GovernanceNote[];

@@ -141,11 +141,13 @@ export async function POST(request: Request) {
       const revision = state.revision;
       const ifrs18 = state.ifrs18;
       const governanceNotes = state.governanceNotes;
+      const journey = state.journey;
       state = initialState(s.id);
       state.events = events;
       state.revision = revision;
       if (ifrs18) state.ifrs18 = ifrs18;
       if (governanceNotes) state.governanceNotes = governanceNotes;
+      if (journey) state.journey = journey;
     }
     if (input.action === "submit") {
       if (!run || run.status !== "Ready for review")
@@ -185,9 +187,11 @@ export async function POST(request: Request) {
       const ifrs18 = ensureIfrs18State(state.ifrs18);
       if (input.action === "ifrs18-update") {
         if (input.financingMainBusiness !== undefined)
-          ifrs18.assumptions.financingMainBusiness = input.financingMainBusiness;
+          ifrs18.assumptions.financingMainBusiness =
+            input.financingMainBusiness;
         if (input.investingMainBusiness !== undefined)
-          ifrs18.assumptions.investingMainBusiness = input.investingMainBusiness;
+          ifrs18.assumptions.investingMainBusiness =
+            input.investingMainBusiness;
         if (input.nonCustomerFundingPolicy !== undefined)
           ifrs18.assumptions.nonCustomerFundingPolicy =
             input.nonCustomerFundingPolicy;
@@ -195,7 +199,9 @@ export async function POST(request: Request) {
           ifrs18.assumptions.leaseInterestTreatment =
             input.leaseInterestTreatment;
         if (input.injectedFaults !== undefined)
-          ifrs18.assumptions.injectedFaults = [...new Set(input.injectedFaults)];
+          ifrs18.assumptions.injectedFaults = [
+            ...new Set(input.injectedFaults),
+          ];
         ifrs18.latestRun = runIfrs18Transformation(ifrs18.assumptions, actor);
         ifrs18.history.push({
           at: new Date().toISOString(),
@@ -265,7 +271,11 @@ export async function POST(request: Request) {
               "Confirm reconciliation, judgements, and disclosures before approval",
             );
           snap.approvalStatus = "Illustrative Treatment Approved";
-          snap.review = { actor, note: input.note, at: new Date().toISOString() };
+          snap.review = {
+            actor,
+            note: input.note,
+            at: new Date().toISOString(),
+          };
           const ctl = snap.controlOutcomes.find(
             (c) => c.id === "ctl-ifrs18-controller",
           );
@@ -286,7 +296,11 @@ export async function POST(request: Request) {
           if (snap.approvalStatus !== "Submitted for Controller review")
             throw new Error("No submitted IFRS 18 presentation to reject");
           snap.approvalStatus = "Correction requested";
-          snap.review = { actor, note: input.note, at: new Date().toISOString() };
+          snap.review = {
+            actor,
+            note: input.note,
+            at: new Date().toISOString(),
+          };
           ifrs18.history.push({
             at: new Date().toISOString(),
             actor,

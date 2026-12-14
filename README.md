@@ -2,7 +2,7 @@
 
 **Build the future. Control the risk. Prove the value.**
 
-European Banking Transformation & Governance Lab. A functional first vertical slice for fictional Meridian Bank, Amsterdam. All data is synthetic. This application is a local demonstration, not production banking infrastructure or a compliance certification.
+European Banking Transformation & Governance Lab. A functional first vertical slice for fictional Meridian Bank, Amsterdam. Meridian data is synthetic; the separate IFRS 18 lab uses public ING report material. This application is a local demonstration, not production banking infrastructure or a compliance certification.
 
 ## Run locally
 
@@ -27,7 +27,17 @@ npm run test:e2e
 PLAYWRIGHT_CHANNEL=chrome npm run test:e2e
 ```
 
-## Demonstration walkthrough
+## Start with the guided transformation
+
+The home page now offers four differentiated journeys instead of opening the command center. Select **From Excel to AI** for the complete 12-step path at `/journey`. It moves from a manual worksheet through source reconciliation, standardization, semantic definitions, an actual metric API refresh, scripted AI/tool execution, control proposals, fault recovery, a labeled simulated Controller handoff, and an exportable value comparison.
+
+Progress and artifacts persist in your session. Wrong normalization cannot advance. Simulated colleague actions have distinct audit actors and use existing policies; the learner does not gain production approval permissions. The journey is isolated from advanced-workbench and IFRS 18 records.
+
+Dedicated guided role missions, a general control graph, a new sequential IFRS 18 guide and live external AI are not completed by this milestone. Their existing tools are accessible and their scope is labeled on the welcome page.
+
+## Advanced workbench walkthrough
+
+Open `/workbench` to use the preserved manual role-switching sandbox and IFRS 18 lab.
 
 1. Start as **Financial Reporter** and click **Start simulation** (or **Execute scenario** in Fault injection). **Run results** opens immediately. The first run deliberately contains a unit error and unsupported commentary.
 2. Inspect the completed run ID, income, reconciliation difference, stage evidence, and control outcomes. Repeating unchanged settings records a new run and explains why its financial result is identical.
