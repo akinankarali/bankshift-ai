@@ -18,7 +18,13 @@ Integer cents and deterministic transformations are authoritative. AI receives d
 
 ## ADR 004: explicit simulation
 
-Offline producer and reviewer implement a provider interface. The reviewer catches only the implemented unsupported lending-growth phrase. It is not a general natural-language verifier. A separate deterministic publication guard generates a factual, noncausal report from metrics. External AI requests are absent.
+Offline producer and reviewer implement a provider interface. The reviewer catches only the implemented unsupported lending-growth phrase. It is not a general natural-language verifier. A separate deterministic publication guard generates a factual, noncausal report from metrics. The optional IFRS 18 assistant is separately gated and documented below.
+
+## ADR 005: optional scoped live IFRS 18 assistant
+
+`src/server/ifrs18-ai.ts` gates questions locally against the IFRS 18 case-study topic before consulting an external model. Out-of-scope questions consume no tokens. With `GEMINI_API_KEY`, an in-scope question calls the configurable `GEMINI_MODEL` (default `gemini-3.5-flash-lite`) through the server-only Gemini REST endpoint. The prompt includes a compact current snapshot, verified rule identifiers and selected public-report fields; it does not include cookies, full session state, arbitrary files or secrets.
+
+The model must return a bounded JSON answer with references and limitations. The route validates the shape, limits list lengths, uses a low temperature and output cap, and falls back to the deterministic grounded answer on missing keys, provider errors, invalid JSON or invalid model configuration. No model output approves an accounting policy, changes the IFRS state, runs a financial calculation or bypasses maker–checker review. The UI labels live output as human-review-required. Google API credentials remain server-only Vercel variables.
 
 ## API
 

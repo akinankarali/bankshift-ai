@@ -172,7 +172,10 @@ export function Ifrs18Lab({
   return (
     <div className="ifrs18-lab">
       {/* Persistent Disclaimer & Entity Verification Banner */}
-      <section className="panel ifrs18-disclaimer" aria-label="IFRS 18 Mandatory Disclosure">
+      <section
+        className="panel ifrs18-disclaimer"
+        aria-label="IFRS 18 Mandatory Disclosure"
+      >
         <div className="panel-title">
           <div>
             <span className="eyebrow">
@@ -212,7 +215,8 @@ export function Ifrs18Lab({
           <div>
             <span>Investing / Financing</span>
             <strong>
-              {eurM(snap.investingResult2025)} / {eurM(snap.financingResult2025)}
+              {eurM(snap.investingResult2025)} /{" "}
+              {eurM(snap.financingResult2025)}
             </strong>
             <small>
               {snap.presentsProfitBeforeFinancingAndTax
@@ -230,7 +234,11 @@ export function Ifrs18Lab({
         </div>
 
         {/* Sub-navigation inside IFRS 18 Transition Lab */}
-        <div className="ifrs18-tabs" role="tablist" aria-label="IFRS 18 sections">
+        <div
+          className="ifrs18-tabs"
+          role="tablist"
+          aria-label="IFRS 18 sections"
+        >
           {[
             {
               id: "overview" as const,
@@ -428,7 +436,11 @@ export function Ifrs18Lab({
                       <td>
                         {r.verificationStatus} · v{r.version}
                         <br />
-                        <a href={r.officialUrl} target="_blank" rel="noreferrer">
+                        <a
+                          href={r.officialUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
                           Official source
                         </a>
                       </td>
@@ -449,12 +461,16 @@ export function Ifrs18Lab({
               <div>
                 <h3>Before & After Statement of Profit or Loss (2025)</h3>
                 <p>
-                  Click any line item to inspect what changed, why, verified IFRS
-                  18 paragraphs, alternatives considered, and technical mapping
-                  SQL.
+                  Click any line item to inspect what changed, why, verified
+                  IFRS 18 paragraphs, alternatives considered, and technical
+                  mapping SQL.
                 </p>
               </div>
-              <div className="filter-pills" role="group" aria-label="Filter lines">
+              <div
+                className="filter-pills"
+                role="group"
+                aria-label="Filter lines"
+              >
                 {[
                   ["all", "Show all"],
                   ["changes", "Changes only"],
@@ -525,7 +541,9 @@ export function Ifrs18Lab({
                               w.code === "Insufficient Source Data" ||
                               w.code === "Accounting Judgement Required",
                           ) && (
-                            <span className="badge amber">Review / Evidence</span>
+                            <span className="badge amber">
+                              Review / Evidence
+                            </span>
                           )}
                         </div>
                         <strong>{line.proposedLabel}</strong>
@@ -540,22 +558,32 @@ export function Ifrs18Lab({
                   {/* Subtotals */}
                   <div className="statement-row is-subtotal">
                     <div>
-                      <strong>Operating profit (IFRS 18.69, incl. -1m Note 1.2 rounding)</strong>
+                      <strong>
+                        Operating profit (IFRS 18.69, incl. -1m Note 1.2
+                        rounding)
+                      </strong>
                       <small>New mandatory IFRS 18 subtotal</small>
                     </div>
-                    <span>{snap.operatingProfit2025?.toLocaleString("en-IE")}</span>
+                    <span>
+                      {snap.operatingProfit2025?.toLocaleString("en-IE")}
+                    </span>
                   </div>
                   <div className="statement-row is-subtotal">
                     <div>
                       <strong>Investing category total</strong>
-                      <small>Associates/JVs (mandatory) + Investment judgement</small>
+                      <small>
+                        Associates/JVs (mandatory) + Investment judgement
+                      </small>
                     </div>
-                    <span>{snap.investingResult2025.toLocaleString("en-IE")}</span>
+                    <span>
+                      {snap.investingResult2025.toLocaleString("en-IE")}
+                    </span>
                   </div>
                   <div className="statement-row is-subtotal">
                     <div>
                       <strong>
-                        Profit or loss before financing and income taxes (IFRS 18.73–74)
+                        Profit or loss before financing and income taxes (IFRS
+                        18.73–74)
                       </strong>
                       <small>
                         {snap.presentsProfitBeforeFinancingAndTax
@@ -565,28 +593,40 @@ export function Ifrs18Lab({
                     </div>
                     <span>
                       {snap.presentsProfitBeforeFinancingAndTax
-                        ? snap.profitBeforeFinancingAndTax2025?.toLocaleString("en-IE")
+                        ? snap.profitBeforeFinancingAndTax2025?.toLocaleString(
+                            "en-IE",
+                          )
                         : "Omitted"}
                     </span>
                   </div>
                   <div className="statement-row is-subtotal">
                     <div>
                       <strong>Financing category total</strong>
-                      <small>Subordinated debt policy choice + Lease interest</small>
+                      <small>
+                        Subordinated debt policy choice + Lease interest
+                      </small>
                     </div>
-                    <span>{snap.financingResult2025.toLocaleString("en-IE")}</span>
+                    <span>
+                      {snap.financingResult2025.toLocaleString("en-IE")}
+                    </span>
                   </div>
                   <div className="statement-row is-subtotal">
                     <div>
                       <strong>Result before tax (preserved)</strong>
-                      <small>Reconciles to ING Bank N.V. p. 109 (EUR 9,012m)</small>
+                      <small>
+                        Reconciles to ING Bank N.V. p. 109 (EUR 9,012m)
+                      </small>
                     </div>
-                    <span>{snap.resultBeforeTax2025.toLocaleString("en-IE")}</span>
+                    <span>
+                      {snap.resultBeforeTax2025.toLocaleString("en-IE")}
+                    </span>
                   </div>
                   <div className="statement-row is-subtotal">
                     <div>
                       <strong>Net result (preserved)</strong>
-                      <small>Reconciles to ING Bank N.V. p. 109 (EUR 6,501m)</small>
+                      <small>
+                        Reconciles to ING Bank N.V. p. 109 (EUR 6,501m)
+                      </small>
                     </div>
                     <span>{snap.netResult2025.toLocaleString("en-IE")}</span>
                   </div>
@@ -594,7 +634,10 @@ export function Ifrs18Lab({
               </div>
 
               {/* Right: Detailed A-I Explanation Panel */}
-              <div className="explanation-col" aria-label="Line explanation panel">
+              <div
+                className="explanation-col"
+                aria-label="Line explanation panel"
+              >
                 <span className="eyebrow">
                   EXPLANATION PANEL · {activeLine.lineId}
                 </span>
@@ -613,7 +656,10 @@ export function Ifrs18Lab({
                 <div className="mini-tabs">
                   {[
                     ["rationale", "What & Why"],
-                    ["alternatives", `Alternatives (${activeLine.alternatives.length})`],
+                    [
+                      "alternatives",
+                      `Alternatives (${activeLine.alternatives.length})`,
+                    ],
                     ["impact", "Financial Impact"],
                     ["technical", "SQL & Mapping"],
                   ].map(([k, lbl]) => (
@@ -632,19 +678,22 @@ export function Ifrs18Lab({
                   <div className="exp-body">
                     <p>
                       <strong>A. Original presentation:</strong>{" "}
-                      {activeLine.originalLabel} ({eurM(activeLine.originalAmount2025)}
-                      , p. {activeLine.sourcePage}, {activeLine.sourceNote}).
+                      {activeLine.originalLabel} (
+                      {eurM(activeLine.originalAmount2025)}, p.{" "}
+                      {activeLine.sourcePage}, {activeLine.sourceNote}).
                     </p>
                     <p>
                       <strong>B. Proposed IFRS 18:</strong>{" "}
-                      {activeLine.proposedCategory} → {activeLine.subtotalBucket} (
+                      {activeLine.proposedCategory} →{" "}
+                      {activeLine.subtotalBucket} (
                       {eurM(activeLine.proposedAmount2025)}).
                     </p>
                     <p>
                       <strong>C. What changed?</strong> {activeLine.whatChanged}
                     </p>
                     <p>
-                      <strong>D. Why did it change?</strong> {activeLine.whyChanged}
+                      <strong>D. Why did it change?</strong>{" "}
+                      {activeLine.whyChanged}
                     </p>
                     <p>
                       <strong>E. Accounting references:</strong>{" "}
@@ -662,8 +711,8 @@ export function Ifrs18Lab({
                   <div className="exp-body">
                     {activeLine.alternatives.length === 0 ? (
                       <p className="muted">
-                        No permitted alternative treatment applies to this line item under
-                        IFRS 18.
+                        No permitted alternative treatment applies to this line
+                        item under IFRS 18.
                       </p>
                     ) : (
                       activeLine.alternatives.map((alt) => (
@@ -722,18 +771,27 @@ export function Ifrs18Lab({
                   <div className="exp-body">
                     <p>
                       <strong>Rule ID:</strong>{" "}
-                      <code>{activeLine.technicalImplementation.mappingRuleId}</code>{" "}
+                      <code>
+                        {activeLine.technicalImplementation.mappingRuleId}
+                      </code>{" "}
                       (v{activeLine.technicalImplementation.ruleVersion})
                     </p>
                     <p>
                       <strong>Source → Target:</strong>{" "}
-                      <code>{activeLine.technicalImplementation.sourceRecord}</code> →{" "}
-                      <code>{activeLine.technicalImplementation.targetField}</code>
+                      <code>
+                        {activeLine.technicalImplementation.sourceRecord}
+                      </code>{" "}
+                      →{" "}
+                      <code>
+                        {activeLine.technicalImplementation.targetField}
+                      </code>
                     </p>
                     <pre>{activeLine.technicalImplementation.sqlExample}</pre>
                     <p>
                       <strong>Validation rule:</strong>{" "}
-                      <code>{activeLine.technicalImplementation.validationRule}</code>
+                      <code>
+                        {activeLine.technicalImplementation.validationRule}
+                      </code>
                     </p>
                     <p className="muted">
                       Evidence dependencies:{" "}
@@ -777,7 +835,9 @@ export function Ifrs18Lab({
 
             <div className="judgement-grid">
               <article className="judgement-card">
-                <span className="badge">Fact-dependent assessment · IFRS 18.49</span>
+                <span className="badge">
+                  Fact-dependent assessment · IFRS 18.49
+                </span>
                 <h4>
                   1. Customer financing as specified main business activity
                 </h4>
@@ -845,7 +905,9 @@ export function Ifrs18Lab({
                     <button
                       key={val}
                       type="button"
-                      className={a.investingMainBusiness === val ? "" : "secondary"}
+                      className={
+                        a.investingMainBusiness === val ? "" : "secondary"
+                      }
                       disabled={busy || !canEdit}
                       onClick={() =>
                         onAction({
@@ -865,14 +927,13 @@ export function Ifrs18Lab({
                 <span className="badge">
                   Permitted Policy Choice · IFRS 18.65(a)(ii) & 18.73–74
                 </span>
-                <h4>
-                  3. Subordinated loans interest (EUR -813m, Note 21)
-                </h4>
+                <h4>3. Subordinated loans interest (EUR -813m, Note 21)</h4>
                 <p>
                   IFRS 18.65(a)(ii) grants an explicit policy choice for Type 1
                   funding liabilities not directly tied to customer lending.
                   Notice how this controls whether{" "}
-                  <em>Profit before financing and income taxes</em> is presented.
+                  <em>Profit before financing and income taxes</em> is
+                  presented.
                 </p>
                 <div className="actions">
                   <button
@@ -949,7 +1010,8 @@ export function Ifrs18Lab({
                   <button
                     type="button"
                     className={
-                      a.leaseInterestTreatment === "aggregated-in-other-interest"
+                      a.leaseInterestTreatment ===
+                      "aggregated-in-other-interest"
                         ? ""
                         : "secondary"
                     }
@@ -1050,12 +1112,12 @@ export function Ifrs18Lab({
             <div className="panel-title">
               <div>
                 <span className="eyebrow">
-                  AI ACCOUNTING ASSISTANT · OFFLINE GROUNDED MODE
+                  AI ACCOUNTING ASSISTANT · GROUNDED MODE
                 </span>
                 <h3>Ask about classifications, judgements, or data changes</h3>
               </div>
               <span className="badge">
-                Deterministic grounded Q&A · Not live LLM
+                Scope-gated · Source-grounded · Human review required
               </span>
             </div>
             <div className="filter-pills">
@@ -1094,7 +1156,10 @@ export function Ifrs18Lab({
                 minLength={3}
                 maxLength={500}
               />
-              <button type="submit" disabled={askingAi || question.trim().length < 3}>
+              <button
+                type="submit"
+                disabled={askingAi || question.trim().length < 3}
+              >
                 <Bot size={15} />
                 {askingAi ? "Checking…" : "Ask assistant"}
               </button>
@@ -1108,7 +1173,8 @@ export function Ifrs18Lab({
                 <small className="muted">
                   <strong>References:</strong> {aiReply.references.join(" · ")}
                   <br />
-                  <strong>Limitations:</strong> {aiReply.limitations.join(" · ")}
+                  <strong>Limitations:</strong>{" "}
+                  {aiReply.limitations.join(" · ")}
                 </small>
               </div>
             )}
@@ -1125,7 +1191,9 @@ export function Ifrs18Lab({
                 <span className="eyebrow">
                   IFRS 18 FAULT INJECTION & CONTROL EXECUTION
                 </span>
-                <h3>Test accounting errors against deterministic & AI controls</h3>
+                <h3>
+                  Test accounting errors against deterministic & AI controls
+                </h3>
               </div>
               <div className="actions">
                 <button
@@ -1191,7 +1259,9 @@ export function Ifrs18Lab({
                 </div>
                 <div>
                   <dt>Transformed Result before tax</dt>
-                  <dd>{eurM(snap.reconciliation.transformedResultBeforeTax)}</dd>
+                  <dd>
+                    {eurM(snap.reconciliation.transformedResultBeforeTax)}
+                  </dd>
                 </div>
                 <div>
                   <dt>Note 1.2 published rounding</dt>
@@ -1200,7 +1270,9 @@ export function Ifrs18Lab({
                 <div>
                   <dt>Unexplained difference</dt>
                   <dd>
-                    <strong>{eurM(snap.reconciliation.unexplainedDifference)}</strong>
+                    <strong>
+                      {eurM(snap.reconciliation.unexplainedDifference)}
+                    </strong>
                   </dd>
                 </div>
                 <div>
@@ -1310,8 +1382,8 @@ export function Ifrs18Lab({
 
             {snap.unresolvedItems.length > 0 && (
               <div className="notice amber-box">
-                <AlertTriangle size={15} />{" "}
-                <strong>Open gaps:</strong> {snap.unresolvedItems.join(" · ")}
+                <AlertTriangle size={15} /> <strong>Open gaps:</strong>{" "}
+                {snap.unresolvedItems.join(" · ")}
               </div>
             )}
 

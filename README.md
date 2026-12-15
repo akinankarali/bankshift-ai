@@ -39,6 +39,12 @@ Session and scenario records need persistent storage. The default local JSON dir
 
 The Redis adapter uses the provider's REST API with server-only credentials. It stores both session roles and complete scenario snapshots. Atomic compare-and-write rejects concurrent stale decisions with HTTP 409; reload and review before repeating the action. Provider failures return HTTP 503 rather than silently switching stores. On an ambiguous network failure, reload to check whether the action was saved before repeating it. Vercel uses Secure cookies automatically.
 
+### Optional live IFRS 18 assistant
+
+The IFRS 18 assistant is scope-gated before any model call. Unrelated questions are rejected locally without spending tokens. In-scope questions send only the current IFRS 18 snapshot, verified rule references and selected public ING Bank N.V. 2025 case-study fields to Gemini. The response must be JSON, include references and limitations, and remains advisory; the deterministic assistant and human review gates remain authoritative.
+
+To enable it, create a Google AI Studio API key and add it in Vercel under **Settings → Environment Variables** as `GEMINI_API_KEY` for Production and Preview. Add `GEMINI_MODEL=gemini-3.5-flash-lite` if you want to make the default explicit. These are server-only variables; never use `NEXT_PUBLIC_` and never commit the key. If the key is absent or the provider is unavailable, the UI falls back to the existing deterministic grounded answer. Usage limits and billing are controlled in Google AI Studio; the app does not automatically retry failed model calls.
+
 Without Redis configuration, Vercel returns an explicit setup error. `BANKSHIFT_DATA_DIR=/tmp/...` does not bypass this guard. Local operation without Redis remains file-based and requires no account. The hosted backend adapter has automated contract coverage, but **a real Upstash/Vercel deployment has not yet been verified**. No external service was provisioned by this change.
 
 This remains a demonstration with freely selectable roles, not enterprise identity. Sessions have no automatic expiry or retention cleanup; monitor storage growth and configure access protection before sharing. See [security limits](docs/SECURITY.md).

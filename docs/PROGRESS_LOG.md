@@ -115,3 +115,9 @@ Final packaging verification found and fixed accidental local runtime-data inclu
 Added a visible `Restart experiment` action for any in-progress journey. It confirms before replacing the active journey and tells the learner to export evidence first. Added `Change previous step`, which reopens the immediately preceding completed stage, clears dependent current artifacts, increments the journey version, records the rewind event, and lets a new decision recalculate the downstream result. Historical audit evidence on the reopened journey remains read-only.
 
 Validation: `npm test` **38 passed**; `npm run typecheck` passed; `npm run build` passed; `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` **11 passed** against a fresh server. An earlier browser run used a stale development server and was discarded; the clean rerun passed all existing workbench, IFRS 18 and guided journey flows.
+
+## 2026-12-15 — Optional scoped Gemini IFRS 18 assistant
+
+Added an opt-in server-side Gemini REST adapter using `gemini-3.5-flash-lite` by default. A local topic gate rejects unrelated questions without a provider call. In-scope prompts receive a compact IFRS 18 snapshot and verified public-case-study context, and the response must contain bounded JSON with references and limitations. Invalid provider responses, missing configuration or network failures fall back to the deterministic grounded assistant. No model output mutates state, calculates financial truth, approves accounting treatments or bypasses review controls.
+
+Validation: `npm test` **42 passed**, including scope-gate, no-key fallback, mocked live response, context/secret boundary and provider-failure tests. Real provider connectivity is intentionally unverified until the user adds `GEMINI_API_KEY` to Vercel.
