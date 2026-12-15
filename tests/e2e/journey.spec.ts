@@ -184,3 +184,41 @@ test("journey is resumable, step-gated and responsive; welcome links preserve wo
     page.getByRole("button", { name: /^Workspace role:/ }),
   ).toHaveAccessibleName("Workspace role: Chief Financial Officer");
 });
+
+test("session startup failure stops loading, explains the failure and can retry", async ({
+  page,
+}) => {
+  await page.route("**/api/journey", (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "Session required" }),
+    }),
+  );
+  await page.route("**/api/session", (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "application/json",
+      body: JSON.stringify({
+        error: "Persistent storage is not configured for this deployment.",
+      }),
+    }),
+  );
+  await page.goto("/journey");
+  await expect(page.locator(".journey-content [role=alert]")).toContainText(
+    "Persistent storage is not configured",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Learning session unavailable" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Opening your learning session…" }),
+  ).toHaveCount(0);
+  await page.unroute("**/api/journey");
+  await page.unroute("**/api/session");
+  await page.getByRole("button", { name: "Retry opening session" }).click();
+  await expect(
+    page.getByRole("button", { name: "Begin the guided transformation" }),
+  ).toBeVisible();
+  await expect(page.locator(".journey-content [role=alert]")).toHaveCount(0);
+});

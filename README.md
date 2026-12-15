@@ -27,6 +27,22 @@ npm run test:e2e
 PLAYWRIGHT_CHANNEL=chrome npm run test:e2e
 ```
 
+## Deploy a hosted demo on Vercel
+
+Session and scenario records need persistent storage. The default local JSON directory works on a single writable server; Vercel's application directory is read-only. `/tmp` is temporary and is not shared across instances. See [Vercel filesystem documentation](https://vercel.com/docs/functions/runtimes#file-system-support).
+
+1. In your Vercel project, connect **Upstash Redis** from the [Marketplace](https://vercel.com/marketplace/upstash/upstash-kv). Review the provider's plan before creating a database. Choose the deployment environment(s) that should receive the connection.
+2. Confirm that **both** `KV_REST_API_URL` and `KV_REST_API_TOKEN` are present in the project's server environment variables. Use the write token, not `KV_REST_API_READ_ONLY_TOKEN`. Direct Upstash accounts may instead set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Never prefix credentials with `NEXT_PUBLIC_` or commit their values.
+3. Prefer separate databases for Production and Preview. If sharing one, set a distinct `BANKSHIFT_STORAGE_PREFIX` for each environment (for example `bankshift:production:v1` and `bankshift:preview:v1`). The default is `bankshift:v1`.
+4. Deploy this updated code and redeploy after connecting storage or changing environment variables. No schema migration is required. Existing local JSON sessions are not uploaded or migrated automatically.
+5. Open `/journey`, begin a journey, advance a step, and reload to verify saved progress. Open `/workbench` and execute a scenario. Verify exports and session isolation before sharing the demo.
+
+The Redis adapter uses the provider's REST API with server-only credentials. It stores both session roles and complete scenario snapshots. Atomic compare-and-write rejects concurrent stale decisions with HTTP 409; reload and review before repeating the action. Provider failures return HTTP 503 rather than silently switching stores. On an ambiguous network failure, reload to check whether the action was saved before repeating it. Vercel uses Secure cookies automatically.
+
+Without Redis configuration, Vercel returns an explicit setup error. `BANKSHIFT_DATA_DIR=/tmp/...` does not bypass this guard. Local operation without Redis remains file-based and requires no account. The hosted backend adapter has automated contract coverage, but **a real Upstash/Vercel deployment has not yet been verified**. No external service was provisioned by this change.
+
+This remains a demonstration with freely selectable roles, not enterprise identity. Sessions have no automatic expiry or retention cleanup; monitor storage growth and configure access protection before sharing. See [security limits](docs/SECURITY.md).
+
 ## Start with the guided transformation
 
 The home page now offers four differentiated journeys instead of opening the command center. Select **From Excel to AI** for the complete 12-step path at `/journey`. It moves from a manual worksheet through source reconciliation, standardization, semantic definitions, an actual metric API refresh, scripted AI/tool execution, control proposals, fault recovery, a labeled simulated Controller handoff, and an exportable value comparison.
@@ -51,7 +67,7 @@ Open `/workbench` to use the preserved manual role-switching sandbox and IFRS 18
 
 Fault injection defines the experiment; Investigation records corrective decisions; Run results records their actual effects. Changes do not overwrite historical outputs. Reset restores initial faults, clears corrections/runs/control edits, and retains audit history.
 
-The role selector changes a server-held demonstration role within the same browser session. It is not production identity management. Each new browser session has an isolated bank scenario. Use this application only on loopback.
+The role selector changes a server-held demonstration role within the same browser session. It is not production identity management. Each new browser session has an isolated bank scenario. Use loopback for local work; restrict access to any hosted demonstration.
 
 ## Implemented scope
 
@@ -61,7 +77,7 @@ The UI uses shared reusable styling and components without an external design se
 
 ## Important limits
 
-One entity, one period, EUR, interest income only. Profile assets and employee counts are fictional metadata, not calculated ledger totals. JSON storage is a single-process development choice, not a transactional production database. Live AI, PostgreSQL/ORM migrations, arbitrary control construction, a graph editor, real Excel OAuth refresh, and most later-phase modules remain planned. See `docs/IMPLEMENTATION_STATUS.md` for the honest module inventory and `docs/SECURITY.md` before adapting this demonstration.
+One entity, one period, EUR, interest income only. Profile assets and employee counts are fictional metadata, not calculated ledger totals. Local JSON storage is for a single process; hosted demos can use Redis with atomic snapshot updates. Neither mode provides enterprise identity or a production relational schema. Live AI, PostgreSQL/ORM migrations, arbitrary control construction, a graph editor, real Excel OAuth refresh, and most later-phase modules remain planned. See `docs/IMPLEMENTATION_STATUS.md` for the honest module inventory and `docs/SECURITY.md` before adapting this demonstration.
 
 ## Documentation
 

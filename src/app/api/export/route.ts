@@ -13,7 +13,7 @@ import { ensureIfrs18State } from "@/domain/ifrs18/engine";
 export async function GET(request: Request) {
   try {
     const s = await session();
-    const state = read(s.id);
+    const { state } = await read(s.id);
     const url = new URL(request.url);
     const scope = url.searchParams.get("scope") || "close";
     const format = url.searchParams.get("format") || "json";

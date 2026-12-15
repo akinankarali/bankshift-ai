@@ -94,3 +94,18 @@ The existing workbench was financially functional but exposed technical modules 
 ### Explicit remaining work
 
 The first guided path is complete; the entire requested redesign is not. Independent role scenarios, a CFO-editable general multi-control graph, live external AI integration and a newly sequential IFRS 18 journey remain subsequent milestones. Existing labs are usable and their limited/partial scope is prominently labeled. Desktop Excel authentication, transactional persistence and enterprise identity also remain planned. See `docs/ROADMAP.md` and `docs/IMPLEMENTATION_STATUS.md` for current boundaries.
+
+
+## 2026-12-15 — Vercel session startup and persistent storage
+
+The user's Vercel screenshots exposed the local-only persistence assumption: creating `/var/task/data` failed, preventing both workbench and journey sessions. The journey also hid the API error behind a generic message and retained its loading panel after failure.
+
+- Added a storage interface with backward-compatible local JSON and Upstash Redis REST adapters. The Vercel Marketplace `KV_REST_API_*` pair and direct `UPSTASH_REDIS_REST_*` pair are supported. Vercel without Redis now returns explicit configuration guidance instead of attempting filesystem writes.
+- Migrated all API storage consumers to await persistence. Workbench and journey mutations compare the previously read snapshot atomically before committing; stale concurrent writes return 409 without overwriting audit/decision records. Local comparison/write remains synchronous within one process; Redis executes the comparison and write in one Lua operation.
+- Preserved domain policies, injected faults, cents arithmetic and existing local records. Storage failure is no longer treated as a new session. Vercel cookies are Secure. Provider failures return sanitized 503 responses, with no silent local fallback or automatic mutation retry.
+- Corrected journey initialization: preserve API errors, stop loading on failure, and retry session opening in place. Added a browser regression test for failure and recovery.
+- Documented Vercel setup, environment separation, server-only credentials and remaining demonstration/security limits. No infrastructure was provisioned, paid account created, external AI enabled or deployment published.
+
+Validation: `npm test` **37 passed**; `npm run typecheck` passed; `npm run build` passed; `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` **11 passed** against the production build. A local Vercel-mode smoke check verified missing Redis returns 503 with actionable configuration guidance and no session cookie. REST adapter tests mock provider responses; actual Upstash connectivity and the user's deployed application remain unverified until the user connects storage and redeploys.
+
+Final packaging verification found and fixed accidental local runtime-data inclusion in Next.js file traces. Added explicit `data/` trace exclusions, a runtime-only filesystem read and temporary-record gitignore coverage. The rebuilt deployment traces contain zero local runtime records. No existing local data was deleted.

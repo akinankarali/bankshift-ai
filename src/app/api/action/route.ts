@@ -112,7 +112,8 @@ export async function POST(request: Request) {
     const input = schema.parse(await request.json());
     const s = await session();
     authorize(s.role, input.action);
-    let state = read(s.id);
+    const snapshot = await read(s.id);
+    let state = snapshot.state;
     const actor = s.role;
     const run = state.runs.at(-1);
 
@@ -347,7 +348,7 @@ export async function POST(request: Request) {
           : input,
       ),
     );
-    save(state);
+    await save(state, snapshot.serialized);
     return Response.json({ ok: true, runId: state.runs.at(-1)?.id });
   } catch (e) {
     return errorResponse(e);

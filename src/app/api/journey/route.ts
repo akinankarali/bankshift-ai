@@ -29,7 +29,7 @@ const schema = z.discriminatedUnion("operation", [
 export async function GET() {
   try {
     const s = await session();
-    return Response.json({ journey: read(s.id).journey ?? null });
+    return Response.json({ journey: (await read(s.id)).state.journey ?? null });
   } catch (e) {
     return errorResponse(e);
   }
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     originGuard(request);
     const input = schema.parse(await request.json());
     const s = await session();
-    const state = read(s.id);
+    const { state, serialized } = await read(s.id);
     // All demo roles may learn in this separate experiment. Operational permissions are unchanged.
     if (input.operation === "start") {
       if (state.journey && !input.restart)
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
       if (!state.journey) throw new Error("Start a journey first");
       state.journey = advanceJourney(state.journey, input);
     }
-    save(state);
+    await save(state, serialized);
     return Response.json({ journey: state.journey });
   } catch (e) {
     return errorResponse(e);

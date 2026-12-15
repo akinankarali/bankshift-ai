@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -34,10 +34,9 @@ export default function TransformationJourney() {
   const [showHistory, setShowHistory] = useState(false);
   const init = useRef(false);
   const lock = useRef(false);
-  useEffect(() => {
-    if (init.current) return;
-    init.current = true;
-    (async () => {
+  const openJourney = useCallback(async () => {
+    setError("");
+    try {
       let response = await fetch("/api/journey");
       if (response.status === 401) {
         const opened = await fetch("/api/session", {
@@ -45,15 +44,28 @@ export default function TransformationJourney() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ role: "Financial Reporter" }),
         });
-        if (!opened.ok)
-          throw new Error("Unable to open the local learning session");
+        if (!opened.ok) {
+          const failure = await opened.json();
+          throw new Error(
+            failure.error || "Unable to open the learning session",
+          );
+        }
         response = await fetch("/api/journey");
       }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       setJourney(result.journey);
-    })().catch((e) => setError(String(e)));
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : "Unable to open the learning session",
+      );
+    }
   }, []);
+  useEffect(() => {
+    if (init.current) return;
+    init.current = true;
+    void openJourney();
+  }, [openJourney]);
   useEffect(() => {
     setChoice("");
     setNote("");
@@ -211,8 +223,26 @@ export default function TransformationJourney() {
           )}
           {journey === undefined ? (
             <section className="journey-sheet">
-              <LoaderCircle size={25} />
-              <h1>Opening your learning session…</h1>
+              {error ? (
+                <>
+                  <h1>Learning session unavailable</h1>
+                  <p>
+                    Your journey could not be loaded. Retry after the connection
+                    or server configuration has been restored.
+                  </p>
+                  <button
+                    className="button primary"
+                    onClick={() => void openJourney()}
+                  >
+                    Retry opening session
+                  </button>
+                </>
+              ) : (
+                <>
+                  <LoaderCircle size={25} />
+                  <h1>Opening your learning session…</h1>
+                </>
+              )}
             </section>
           ) : !journey ? (
             <section className="journey-sheet journey-start">

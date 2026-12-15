@@ -1,55 +1,50 @@
-import {
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-  renameSync,
-  existsSync,
-} from "node:fs";
-import { join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { cookies } from "next/headers";
-import { State, Role } from "@/domain/model";
+import { State, Role, roles } from "@/domain/model";
 import { initialState } from "@/domain/engine";
-// Runtime state must not be traced into or bundled with deployment artifacts.
-const dir = resolve(/* turbopackIgnore: true */ process.env.BANKSHIFT_DATA_DIR || "./data");
+import { storage, StorageError } from "./persistence";
+
 type Session = { id: string; role: Role };
-function path(id: string) {
-  if (!/^[a-f0-9-]{36}$/.test(id)) throw new Error("Invalid session");
-  mkdirSync(dir, { recursive: true });
-  return join(dir, `${id}.json`);
+export async function save(state: State, expected: string | null) {
+  await storage().compareAndSet(state.id, expected, JSON.stringify(state));
 }
-export function save(state: State) {
-  const p = path(state.id);
-  writeFileSync(`${p}.tmp`, JSON.stringify(state));
-  renameSync(`${p}.tmp`, p);
-}
-export function read(id: string): State {
-  return JSON.parse(readFileSync(path(id), "utf8"));
+export async function read(
+  id: string,
+): Promise<{ state: State; serialized: string }> {
+  const serialized = await storage().get(id);
+  if (serialized === null) throw new Error("Session required");
+  return { state: JSON.parse(serialized) as State, serialized };
 }
 export async function session(): Promise<Session> {
   const jar = await cookies();
   const token = jar.get("bankshift")?.value;
-  if (!token || !/^[a-f0-9-]{36}$/.test(token) || !existsSync(path(token)))
+  if (!token || !/^[a-f0-9-]{36}$/.test(token))
     throw new Error("Session required");
-  return JSON.parse(readFileSync(path(token), "utf8")) as Session;
+  const raw = await storage().get(token);
+  if (!raw) throw new Error("Session required");
+  const value = JSON.parse(raw) as Session;
+  if (!/^[a-f0-9-]{36}$/.test(value.id) || !roles.includes(value.role))
+    throw new Error("Session required");
+  return value;
 }
 export async function openSession(role: Role) {
   const jar = await cookies();
   let existing: Session | undefined;
   try {
     existing = await session();
-  } catch {}
-  const sessionId = jar.get("bankshift")?.value;
+  } catch (error) {
+    // An unavailable store must not be mistaken for a new visitor.
+    if (!(error instanceof Error) || error.message !== "Session required")
+      throw error;
+  }
   const id = existing?.id ?? randomUUID();
-  if (!existing) save(initialState(id));
-  const token = existing ? sessionId! : randomUUID();
-  writeFileSync(path(token), JSON.stringify({ id, role }));
+  if (!existing) await save(initialState(id), null);
+  const token = existing ? jar.get("bankshift")!.value : randomUUID();
+  await storage().set(token, JSON.stringify({ id, role }));
   jar.set("bankshift", token, {
     httpOnly: true,
     sameSite: "strict",
-    secure:
-      process.env.NODE_ENV === "production" &&
-      process.env.COOKIE_SECURE === "true",
+    secure: !!process.env.VERCEL || process.env.COOKIE_SECURE === "true",
     path: "/",
   });
   return { id, role };
@@ -68,11 +63,14 @@ export function errorResponse(error: unknown) {
   return Response.json(
     { error: message },
     {
-      status: message.includes("Forbidden")
-        ? 403
-        : message === "Session required"
-          ? 401
-          : 400,
+      status:
+        error instanceof StorageError
+          ? error.status
+          : message.includes("Forbidden")
+            ? 403
+            : message === "Session required"
+              ? 401
+              : 400,
     },
   );
 }

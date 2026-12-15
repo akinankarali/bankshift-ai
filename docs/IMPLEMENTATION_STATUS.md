@@ -1,6 +1,6 @@
 # Implementation status
 
-Milestone: guided-entry redesign and one complete 12-step transformation journey, alongside the preserved financial and IFRS 18 workbenches. Updated 2026-12-14. No production deployment has been performed.
+Milestone: guided-entry redesign and one complete 12-step transformation journey, alongside the preserved financial and IFRS 18 workbenches. Updated 2026-12-15. The user deployed to Vercel; session startup fails because the current JSON store requires a writable application directory. No working Vercel deployment has been verified.
 
 | Product module                     | Status                      | Implemented scope / remaining limits                                                                                                                                                                                                                                                                     |
 | ---------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -30,8 +30,8 @@ Milestone: guided-entry redesign and one complete 12-step transformation journey
 
 ## Latest verification
 
-- `npm test`: **30 passed**, including the retained 27 financial/simulation/IFRS 18 cases and three journey/tool/policy tests.
-- `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e`: **10 passed**. The first-time-user test completes all 12 stages without role switching, exercises an incorrect normalization attempt, calls the real metric endpoint, verifies colleague separation, exports the workbook, and resumes saved completion. The eight pre-existing workbench/IFRS 18 flows remain covered with their entry route changed to `/workbench`.
+- `npm test`: **37 passed**: 30 financial/simulation/IFRS 18/journey cases plus seven storage tests covering configuration, legacy local records, conflicts, REST commands and sanitized failures.
+- `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e`: **11 passed** against the production build. Added a startup-error/retry test. The first-time-user test completes all 12 stages without role switching, exercises an incorrect normalization attempt, calls the real metric endpoint, verifies colleague separation, exports the workbook, and resumes saved completion. The eight pre-existing workbench/IFRS 18 flows remain covered with their entry route changed to `/workbench`.
 - Strict TypeScript and production build: **passed**.
 - Welcome, full review/completion and mobile journey screenshots visually inspected.
 - Earlier dependency-audit and workbook checkpoints are historical results recorded in PROGRESS_LOG.md; this redesign adds no package dependencies.
@@ -46,7 +46,7 @@ Still planned: independently completable scenarios for every role, general visua
 
 ## Architecture limits
 
-Local single-process JSON persistence instead of a relational database. Synthetic metadata, one entity/period/currency/metric. Cookie-based demonstration role switch instead of enterprise identity. Fixed five-control catalog and four fault injectors. Offline scripted AI is explicitly labeled. Audit chaining is application-level, not independently trusted storage. Benchmarks label measured engine latency separately from modeled human effort and cost. No live AI, confidential data, paid infrastructure, or public deployment.
+Local single-process JSON persistence or configured Upstash Redis with atomic snapshot updates; no relational database or production retention/backup policy. Synthetic metadata, one entity/period/currency/metric. Cookie-based demonstration role switch instead of enterprise identity. Fixed five-control catalog and four fault injectors. Offline scripted AI is explicitly labeled. Audit chaining is application-level, not independently trusted storage. Benchmarks label measured engine latency separately from modeled human effort and cost. No live AI or confidential data. No infrastructure was provisioned by the agent. The user-reported Vercel deployment still needs Redis configuration and a redeploy with this change.
 
 ## Historical simulation guidance and selection UX update
 
@@ -55,3 +55,13 @@ Implemented a persistent, state-aware five-stage guide with an explicit Start si
 Role, experience-mode and activation-strategy selectors now display explanatory options, visible labels, selected indicators, keyboard navigation, Escape/outside dismissal and mobile-sized popovers. Changing experience mode clears an inactive executive tour. The guide and role shortcuts use the existing server-authorized actions; financial and authorization policies are unchanged.
 
 Verification: five browser tests passed, including a complete journey driven by the new guide and keyboard/mobile selector checks. Desktop and mobile screenshots inspected. Strict TypeScript and production build passed. Existing 15 domain tests were not rerun for this UI-only change.
+
+## Vercel incident — 2026-12-14; fix verified 2026-12-15
+
+Confirmed cause: the original `src/server/store.ts` created `./data` and wrote session/scenario JSON files. Vercel's read-only application filesystem rejected creation of `/var/task/data`, breaking both startup flows.
+
+Implemented: shared Upstash Redis REST storage for session roles and scenario snapshots, Vercel Marketplace and direct Upstash environment-variable support, atomic compare-and-write to reject stale concurrent mutations (HTTP 409), explicit missing-configuration/provider errors (HTTP 503), secure cookies on Vercel, and async reads/writes across all API consumers. Existing local JSON data remains compatible. No fallback to `/tmp` or in-memory storage is used. Redis credentials stay server-only. Journey startup now displays the API error, stops the loading state and offers a retry.
+
+Verification: 37 automated tests, 11 browser tests, strict TypeScript and production build passed. A separate local production server with `VERCEL=1` and no Redis credentials returned the expected setup guidance with HTTP 503 and no session cookie. Redis REST tests use mocked responses; a real Redis provider and deployed Vercel instance have **not** been verified. Build tracing initially included local runtime records. Explicit trace exclusions and a runtime-only file read now exclude them; the final build contains zero local runtime records in all deployment traces.
+
+Remaining deployment action: the user must connect Upstash Redis to the Vercel project and deploy the updated code with the connection variables enabled in the target environment. README.md documents exact setup. No service was provisioned or deployment published by the agent. Hosted demonstration storage does not supply enterprise identity, expiry/retention management, backups or independently trusted audit evidence.

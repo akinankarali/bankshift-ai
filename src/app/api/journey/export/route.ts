@@ -4,7 +4,7 @@ import { generateLedger, definition } from "@/domain/data";
 export async function GET(request: Request) {
   try {
     const s = await session();
-    const j = read(s.id).journey;
+    const j = (await read(s.id)).state.journey;
     if (!j?.sources)
       return Response.json(
         { error: "Collect the source pack first" },

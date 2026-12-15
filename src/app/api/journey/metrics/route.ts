@@ -3,7 +3,7 @@ import { journeyMetric } from "@/domain/journey/engine";
 export async function GET() {
   try {
     const s = await session();
-    const j = read(s.id).journey;
+    const j = (await read(s.id)).state.journey;
     if (!j)
       return Response.json(
         { error: "Start the journey first" },

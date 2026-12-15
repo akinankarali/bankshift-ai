@@ -16,7 +16,7 @@ import {
 export async function GET() {
   try {
     const s = await session();
-    const state = read(s.id);
+    const { state } = await read(s.id);
     const ifrs18 = ensureIfrs18State(state.ifrs18);
     state.ifrs18 = ifrs18;
     state.governanceNotes = state.governanceNotes ?? [];

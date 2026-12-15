@@ -3,7 +3,7 @@ import { definition } from "@/domain/data";
 export async function GET() {
   try {
     const s = await session();
-    const run = read(s.id).runs.at(-1);
+    const run = (await read(s.id)).state.runs.at(-1);
     if (!run)
       return Response.json(
         { error: "Execute a scenario first" },

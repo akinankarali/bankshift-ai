@@ -4,9 +4,13 @@
 
 Next.js App Router hosts the React interface and HTTP API. TypeScript domain modules implement data generation, transformations/calculation, control execution, fault injection, AI provider contract, authorization, audit chaining, and benchmark comparison. This avoids separate services for a local simulation.
 
-## ADR 002: local persistence
+## ADR 002: local and hosted persistence
 
-Session-isolated JSON files are atomically replaced on write. Within one Node process, action reads and writes are synchronous after input parsing, avoiding asynchronous interleaving. This is not safe for multiple server processes, distributed deployment, or large workloads. Replace with PostgreSQL transactions, version checks, foreign keys, and migrations before production. A database/ORM was deliberately deferred rather than introduced without a complete schema implementation.
+`src/server/persistence.ts` separates storage from session policies and domain code. Without Redis configuration, local development uses existing JSON files with atomic replacement. Synchronous compare-and-write protects against interleaving within one Node process; multiple processes sharing that directory are unsupported.
+
+Hosted demos use Upstash's Redis REST API for session tokens and whole-state JSON snapshots. Reads return the serialized snapshot as an internal concurrency token. Mutations perform a Lua compare-and-write on Redis: only a writer with the current snapshot can commit. A conflicting request returns HTTP 409 and cannot overwrite decisions or audit events. This applies to workbench and journey mutations, including resets. Role selection remains a separate server-held demo session record. Reads and exports await shared storage; they no longer depend on a particular function instance.
+
+Vercel without Redis configuration fails with a setup error; it never falls back to local files or `/tmp`. Provider/network errors return a sanitized HTTP 503. Requests are not automatically retried because a timeout may follow a committed write. Reload before retrying an ambiguous mutation. Local records are not automatically uploaded. There is no automatic expiration/cleanup, relational schema, backup policy, production identity, or independently trusted audit archive.
 
 ## ADR 003: exact arithmetic
 
@@ -28,7 +32,7 @@ All operational endpoints require the opaque HttpOnly session cookie. Mutation e
 
 ## Deployment
 
-Use a single local Node process on loopback. `npm run build && npm start` serves a production bundle locally. Public hosting is not authorized or supported by this security model. Future production architecture requires enterprise identity, transactional storage, independently secured audit collection, retention controls, backups, observability and deployment review.
+Use a single local Node process on loopback. `npm run build && npm start` serves a production bundle locally. A Vercel demonstration requires the Redis setup in README.md and restricted access; freely selectable demo roles do not establish production identity. Future production architecture requires enterprise identity, transactional storage, independently secured audit collection, retention controls, backups, observability and deployment review.
 
 Next.js installation requirements were checked against https://nextjs.org/docs/app/getting-started/installation on 2026-12-14; installed versions are fixed in package-lock.json.
 
