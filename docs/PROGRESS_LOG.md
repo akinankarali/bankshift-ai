@@ -93,7 +93,7 @@ The existing workbench was financially functional but exposed technical modules 
 
 ### Explicit remaining work
 
-The first guided path is complete; the entire requested redesign is not. Independent role scenarios, a CFO-editable general multi-control graph, live external AI integration and a newly sequential IFRS 18 journey remain subsequent milestones. Existing labs are usable and their limited/partial scope is prominently labeled. Desktop Excel authentication, transactional persistence and enterprise identity also remain planned. See `docs/ROADMAP.md` and `docs/IMPLEMENTATION_STATUS.md` for current boundaries.
+The first guided path is complete; the entire requested redesign is not. The journey supports an explicit restart at any stage and reopening the immediately previous completed step. Reopening clears downstream working artifacts, recalculates from the new decision, and retains the abandoned path in the audit history. Independent role scenarios, a CFO-editable general multi-control graph, live external AI integration and a newly sequential IFRS 18 journey remain subsequent milestones. Existing labs are usable and their limited/partial scope is prominently labeled. Desktop Excel authentication, transactional persistence and enterprise identity also remain planned. See `docs/ROADMAP.md` and `docs/IMPLEMENTATION_STATUS.md` for current boundaries.
 
 
 ## 2026-12-15 — Vercel session startup and persistent storage
@@ -109,3 +109,9 @@ The user's Vercel screenshots exposed the local-only persistence assumption: cre
 Validation: `npm test` **37 passed**; `npm run typecheck` passed; `npm run build` passed; `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` **11 passed** against the production build. A local Vercel-mode smoke check verified missing Redis returns 503 with actionable configuration guidance and no session cookie. REST adapter tests mock provider responses; actual Upstash connectivity and the user's deployed application remain unverified until the user connects storage and redeploys.
 
 Final packaging verification found and fixed accidental local runtime-data inclusion in Next.js file traces. Added explicit `data/` trace exclusions, a runtime-only filesystem read and temporary-record gitignore coverage. The rebuilt deployment traces contain zero local runtime records. No existing local data was deleted.
+
+## 2026-12-15 — Journey restart and previous-step editing
+
+Added a visible `Restart experiment` action for any in-progress journey. It confirms before replacing the active journey and tells the learner to export evidence first. Added `Change previous step`, which reopens the immediately preceding completed stage, clears dependent current artifacts, increments the journey version, records the rewind event, and lets a new decision recalculate the downstream result. Historical audit evidence on the reopened journey remains read-only.
+
+Validation: `npm test` **38 passed**; `npm run typecheck` passed; `npm run build` passed; `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` **11 passed** against a fresh server. An earlier browser run used a stale development server and was discarded; the clean rerun passed all existing workbench, IFRS 18 and guided journey flows.

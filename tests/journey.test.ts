@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   startJourney,
   advanceJourney,
+  rewindJourney,
   journeyMetric,
   proposalControls,
 } from "../src/domain/journey/engine";
@@ -80,6 +81,23 @@ describe("Guided transformation artifact chain", () => {
         .filter((c) => c.mandatory)
         .every((c) => c.enabled && c.strategy === "Every run"),
     ).toBe(true);
+  });
+  it("reopens a previous step and recalculates downstream output", () => {
+    const j = startJourney();
+    advanceJourney(j, { step: 1, version: 1, choice: "Missing evidence" });
+    advanceJourney(j, { step: 2, version: 2 });
+    advanceJourney(j, { step: 3, version: 3, amountEUR: 50000 });
+    advanceJourney(j, { step: 4, version: 4 });
+    advanceJourney(j, { step: 5, version: 5, choice: "1000" });
+    const oldEventCount = j.events.length;
+    rewindJourney(j, 5);
+    expect(j.step).toBe(5);
+    expect(j.modern).toBeUndefined();
+    expect(j.receipts.map((receipt) => receipt.step)).toEqual([1, 2, 3, 4]);
+    expect(j.events.length).toBeGreaterThan(oldEventCount);
+    advanceJourney(j, { step: 5, version: j.version, choice: "1" });
+    expect(j.step).toBe(5);
+    expect(j.modern?.differenceCents).not.toBe(0);
   });
   it("executes restricted financial tools with recorded outputs and denies unknown roles", () => {
     const calls = executeFinancialTools({

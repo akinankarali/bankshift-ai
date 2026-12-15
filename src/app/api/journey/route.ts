@@ -6,9 +6,18 @@ import {
   originGuard,
   errorResponse,
 } from "@/server/store";
-import { startJourney, advanceJourney } from "@/domain/journey/engine";
+import {
+  startJourney,
+  advanceJourney,
+  rewindJourney,
+} from "@/domain/journey/engine";
 const schema = z.discriminatedUnion("operation", [
   z.object({ operation: z.literal("start"), restart: z.boolean().optional() }),
+  z.object({
+    operation: z.literal("rewind"),
+    targetStep: z.number().int().min(1).max(12),
+    version: z.number().int().positive(),
+  }),
   z.object({
     operation: z.literal("advance"),
     step: z.number().int().min(1).max(12),
@@ -47,6 +56,11 @@ export async function POST(request: Request) {
           "A journey already exists. Resume it or explicitly start a new experiment.",
         );
       state.journey = startJourney();
+    } else if (input.operation === "rewind") {
+      if (!state.journey) throw new Error("Start a journey first");
+      if (input.version !== state.journey.version)
+        throw new Error("Journey changed. Refresh before continuing.");
+      state.journey = rewindJourney(state.journey, input.targetStep);
     } else {
       if (!state.journey) throw new Error("Start a journey first");
       state.journey = advanceJourney(state.journey, input);

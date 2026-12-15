@@ -2695,6 +2695,13 @@ footer .dot {
   letter-spacing: 1px;
   color: #8d9ba4;
 }
+.journey-reopen {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.journey-restart {
+  margin-bottom: 12px;
+}
 .journey-problem {
   font-size: 15px !important;
   color: #5f7887 !important;

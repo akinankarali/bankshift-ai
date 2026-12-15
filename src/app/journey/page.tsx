@@ -81,7 +81,10 @@ export default function TransformationJourney() {
     }
     document.getElementById("journey-title")?.focus({ preventScroll: true });
   }, [journey?.step]);
-  async function send(operation: "start" | "advance", restart = false) {
+  async function send(
+    operation: "start" | "advance" | "rewind",
+    argument: boolean | number = false,
+  ) {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
@@ -96,21 +99,27 @@ export default function TransformationJourney() {
       }
       const body =
         operation === "start"
-          ? { operation, restart }
-          : {
-              operation,
-              step: journey!.step,
-              version: journey!.version,
-              choice:
-                journey!.step === 10 && journey!.faultRun ? "repair" : choice,
-              amountEUR: amount === "" ? undefined : Number(amount),
-              note,
-              checks,
-              metricRunId,
-              hourlyRate: Number(rate),
-              implementationEUR: Number(setup),
-              recurringEUR: Number(recurring),
-            };
+          ? { operation, restart: argument === true }
+          : operation === "rewind"
+            ? {
+                operation,
+                targetStep: argument as number,
+                version: journey!.version,
+              }
+            : {
+                operation,
+                step: journey!.step,
+                version: journey!.version,
+                choice:
+                  journey!.step === 10 && journey!.faultRun ? "repair" : choice,
+                amountEUR: amount === "" ? undefined : Number(amount),
+                note,
+                checks,
+                metricRunId,
+                hourlyRate: Number(rate),
+                implementationEUR: Number(setup),
+                recurringEUR: Number(recurring),
+              };
       const response = await fetch("/api/journey", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -126,6 +135,18 @@ export default function TransformationJourney() {
       setBusy(false);
       lock.current = false;
     }
+  }
+  function restartExperiment() {
+    if (
+      window.confirm(
+        "Start a new isolated experiment? The active journey and its evidence will be replaced. Export evidence first if you need a copy.",
+      )
+    )
+      void send("start", true);
+  }
+  function reopenPreviousStep() {
+    if (journey && journey.step > 1 && journey.step <= 13)
+      void send("rewind", journey.step - 1);
   }
   const step = journey?.step ?? 0;
   const spec = journeySteps[step - 1];
@@ -362,6 +383,14 @@ export default function TransformationJourney() {
                           ? "BUILD THE TARGET PROCESS"
                           : "TEST, GOVERN & PROVE VALUE"}
                     </span>
+                    <button
+                      className="text-button journey-reopen"
+                      type="button"
+                      disabled={busy || step <= 1}
+                      onClick={reopenPreviousStep}
+                    >
+                      Change previous step
+                    </button>
                   </div>
                   <h1 id="journey-title" tabIndex={-1}>
                     {spec.title}
@@ -985,6 +1014,14 @@ export default function TransformationJourney() {
                 </details>
               )}
               <section className="journey-history">
+                <button
+                  className="secondary journey-restart"
+                  type="button"
+                  disabled={busy}
+                  onClick={restartExperiment}
+                >
+                  Restart experiment
+                </button>
                 <button
                   className="text-button"
                   onClick={() => setShowHistory(!showHistory)}

@@ -72,6 +72,52 @@ export function journeyMetric(j: Journey) {
     variancePct: j.modern.variancePct,
   };
 }
+
+export function rewindJourney(j: Journey, targetStep: number): Journey {
+  if (
+    !Number.isInteger(targetStep) ||
+    targetStep < 1 ||
+    targetStep >= j.step ||
+    j.step > 13
+  )
+    throw new Error("Choose an earlier completed step to change");
+  const now = new Date().toISOString();
+  if (targetStep <= 1) {
+    delete j.bottleneck;
+    delete j.sources;
+  }
+  if (targetStep <= 3) delete j.manual;
+  if (targetStep <= 5) delete j.modern;
+  if (targetStep <= 6) delete j.definitionVersion;
+  if (targetStep <= 7) delete j.metricReadRunId;
+  if (targetStep <= 8) delete j.assisted;
+  if (targetStep <= 9) delete j.strategy;
+  if (targetStep <= 10) {
+    delete j.faultRun;
+    delete j.finalRun;
+  }
+  if (targetStep <= 12) {
+    delete j.comparison;
+    delete j.completedAt;
+  }
+  j.receipts = j.receipts.filter((receipt) => receipt.step < targetStep);
+  j.step = targetStep;
+  j.enteredAt = now;
+  j.version++;
+  j.lastResult = {
+    ok: true,
+    title: "Earlier step reopened",
+    detail: `Step ${targetStep} is ready for a new decision. Outputs from that step onward will be recalculated. Earlier audit evidence remains retained.`,
+  };
+  record(
+    j,
+    "Guided Financial Reporter",
+    "Reopen earlier journey step",
+    `Reopened step ${targetStep}; downstream outputs were cleared for recalculation.`,
+  );
+  return j;
+}
+
 export function advanceJourney(j: Journey, input: JourneyInput): Journey {
   if (input.version !== j.version || input.step !== j.step || j.step > 12)
     throw new Error("Journey changed. Refresh before continuing.");
